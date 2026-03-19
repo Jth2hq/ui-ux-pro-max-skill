@@ -7,6 +7,13 @@ import { dirname, join } from 'path';
 import { initCommand } from './commands/init.js';
 import { versionsCommand } from './commands/versions.js';
 import { updateCommand } from './commands/update.js';
+import {
+  driveAuthCommand,
+  driveStatusCommand,
+  driveListCommand,
+  drivePullCommand,
+  drivePushCommand,
+} from './commands/drive.js';
 import type { AIType } from './types/index.js';
 import { AI_TYPES } from './types/index.js';
 
@@ -59,5 +66,36 @@ program
       ai: options.ai as AIType | undefined,
     });
   });
+
+const drive = program
+  .command('drive')
+  .description('Connect and sync design data with Google Drive');
+
+drive
+  .command('auth')
+  .description('Set up Google OAuth2 authentication')
+  .action(driveAuthCommand);
+
+drive
+  .command('status')
+  .description('Show Google Drive connection status')
+  .action(driveStatusCommand);
+
+drive
+  .command('list')
+  .description('List CSV files in the connected Drive folder')
+  .action(driveListCommand);
+
+drive
+  .command('pull')
+  .description('Download CSV files from Google Drive to local data/')
+  .option('-f, --force', 'Overwrite existing local files')
+  .action((options) => drivePullCommand({ force: options.force }));
+
+drive
+  .command('push')
+  .description('Upload local data/ CSV files to Google Drive')
+  .argument('[files...]', 'Specific CSV files to push (default: all)')
+  .action((files, _options) => drivePushCommand({ files }));
 
 program.parse();

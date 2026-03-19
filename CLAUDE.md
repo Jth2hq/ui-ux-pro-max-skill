@@ -37,7 +37,8 @@ src/ui-ux-pro-max/                # Source of Truth
 ├── scripts/
 │   ├── search.py                 # CLI entry point
 │   ├── core.py                   # BM25 + regex hybrid search engine
-│   └── design_system.py          # Design system generation
+│   ├── design_system.py          # Design system generation
+│   └── google_drive_sync.py      # Google Drive CSV sync
 └── templates/
     ├── base/                     # Base templates (skill-content.md, quick-reference.md)
     └── platforms/                # Platform configs (claude.json, cursor.json, ...)
@@ -84,9 +85,32 @@ When modifying files:
 
 4. **Reference Folders** - No manual sync needed. The CLI generates these from templates during `uipro init`.
 
+## Google Drive Sync
+
+Sync design data CSV files with Google Drive:
+
+```bash
+python3 src/ui-ux-pro-max/scripts/google_drive_sync.py auth    # Set up OAuth2
+python3 src/ui-ux-pro-max/scripts/google_drive_sync.py status  # Check connection
+python3 src/ui-ux-pro-max/scripts/google_drive_sync.py pull    # Download from Drive
+python3 src/ui-ux-pro-max/scripts/google_drive_sync.py push    # Upload to Drive
+python3 src/ui-ux-pro-max/scripts/google_drive_sync.py list    # List Drive files
+```
+
+Via the CLI (after `uipro init`):
+
+```bash
+uipro drive auth    # Authenticate with Google
+uipro drive pull    # Download CSV files from Drive
+uipro drive push    # Upload CSV files to Drive
+uipro drive status  # Show connection status
+```
+
+**Setup:** Requires `credentials.json` from Google Cloud Console (Drive API + OAuth2 Desktop app). Dependencies auto-installed on first run: `google-auth google-auth-oauthlib google-api-python-client`.
+
 ## Prerequisites
 
-Python 3.x (no external dependencies required)
+Python 3.x (no external dependencies required for core search)
 
 ## Git Workflow
 
