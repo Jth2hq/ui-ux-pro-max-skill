@@ -3,62 +3,217 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🐱 小猫喂养助手</title>
-  <!-- Phosphor Icons - 与 icons.csv 中 Phosphor 图标对应 -->
+  <title>oone · 小猫喂养助手</title>
+
+  <!-- Fonts: Varela Round (headings) + Nunito Sans (body) — Design System recommendation -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@300;400;500;600;700&family=Varela+Round&display=swap" rel="stylesheet">
+
+  <!-- Phosphor Icons -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
+
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(135deg, #fef3e2 0%, #f5e6d3 100%);
-      min-height: 100vh;
-      padding: 1rem;
+    /* ─── Design Tokens — Pet Tech App palette ─────────────────────────── */
+    :root {
+      --primary:        #F97316;   /* orange */
+      --primary-dark:   #EA580C;
+      --on-primary:     #FFFFFF;
+      --secondary:      #FB923C;   /* light orange */
+      --accent:         #2563EB;   /* trust blue */
+      --on-accent:      #FFFFFF;
+      --bg:             #FFF7ED;   /* warm cream */
+      --fg:             #9A3412;   /* deep orange-red */
+      --fg-strong:      #431407;
+      --card:           #FFFFFF;
+      --card-fg:        #9A3412;
+      --muted:          #F1F0F0;
+      --muted-fg:       #64748B;
+      --border:         #FED7AA;
+      --success:        #16A34A;
+      --success-bg:     #DCFCE7;
+      --destructive:    #DC2626;
+      --ring:           #F97316;
+      --shadow-sm:      0 2px 8px rgba(249,115,22,.12);
+      --shadow-md:      0 4px 20px rgba(249,115,22,.16), 0 1px 4px rgba(249,115,22,.08);
+      --shadow-lg:      0 8px 32px rgba(249,115,22,.18), 0 2px 8px rgba(249,115,22,.10);
+      --radius-card:    24px;
+      --radius-btn:     16px;
+      --radius-pill:    999px;
+      --duration:       200ms;
     }
+
+    /* ─── Reset ─────────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; }
+    body {
+      font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      min-height: 100dvh;
+      color: var(--fg);
+      line-height: 1.6;
+      /* Safe area for mobile */
+      padding-bottom: env(safe-area-inset-bottom, 0);
+    }
+
+    /* ─── App Shell ─────────────────────────────────────────────────────── */
     .app {
       max-width: 420px;
       margin: 0 auto;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
     }
-    header {
+
+    /* ─── Header ────────────────────────────────────────────────────────── */
+    .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 1rem 0;
-      margin-bottom: 1.5rem;
+      padding: 1.25rem 1.25rem 0.75rem;
     }
-    .logo { font-size: 1.5rem; font-weight: 700; color: #2d1b0e; }
-    .nav-icons {
-      display: flex;
-      gap: 1rem;
-    }
-    .nav-icons i {
+    .logo {
+      font-family: 'Varela Round', sans-serif;
       font-size: 1.5rem;
-      color: #8b6914;
+      font-weight: 400;
+      color: var(--fg-strong);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .logo-icon {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .logo-icon i { font-size: 1.1rem; color: #fff; }
+    .header-action {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      background: var(--card);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: transform 0.2s;
+      transition: transform var(--duration), box-shadow var(--duration);
+      color: var(--fg);
+      font-size: 1.2rem;
     }
-    .nav-icons i:hover { transform: scale(1.1); }
+    .header-action:hover { transform: scale(1.06); box-shadow: var(--shadow-md); }
+    .header-action:active { transform: scale(0.94); }
+    .header-action:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+    /* ─── Main Content ───────────────────────────────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      /* space for fixed bottom nav */
+      padding-bottom: calc(80px + env(safe-area-inset-bottom, 16px));
+    }
+
+    /* ─── Section Label ──────────────────────────────────────────────────── */
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted-fg);
+      margin-bottom: -0.25rem;
+    }
+
+    /* ─── Card (Claymorphism) ────────────────────────────────────────────── */
     .card {
-      background: #fff;
-      border-radius: 1rem;
+      background: var(--card);
+      border-radius: var(--radius-card);
       padding: 1.25rem;
-      margin-bottom: 1rem;
-      box-shadow: 0 4px 20px rgba(139, 105, 20, 0.08);
+      box-shadow: var(--shadow-md);
+      /* Clay: inner highlight */
+      border: 1.5px solid rgba(255,255,255,0.9);
+      position: relative;
+      overflow: hidden;
     }
-    .card h2 {
-      font-size: 0.9rem;
-      color: #8b6914;
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-card);
+      background: linear-gradient(135deg, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 60%);
+      pointer-events: none;
+    }
+    .card-title {
+      font-family: 'Varela Round', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--primary);
       margin-bottom: 1rem;
       display: flex;
       align-items: center;
       gap: 0.5rem;
     }
-    .cat-bowl {
+    .card-title i { font-size: 1.1rem; }
+
+    /* ─── Today's Feeding Hero Card ──────────────────────────────────────── */
+    .feeding-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      border-radius: var(--radius-card);
+      padding: 1.5rem;
+      box-shadow: var(--shadow-lg);
+      border: none;
+      color: var(--on-primary);
+      position: relative;
+      overflow: hidden;
+    }
+    .feeding-hero::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      right: -10%;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.12);
+      pointer-events: none;
+    }
+    .feeding-hero::after {
+      content: '';
+      position: absolute;
+      bottom: -40%;
+      left: -5%;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      pointer-events: none;
+    }
+    .feeding-hero-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      opacity: 0.85;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .bowl-row {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 2rem;
-      padding: 1.5rem;
     }
     .bowl-control {
       display: flex;
@@ -66,172 +221,347 @@
       align-items: center;
       gap: 0.5rem;
     }
-    .bowl-control button {
+    .bowl-btn {
       width: 44px;
       height: 44px;
       border-radius: 50%;
       border: none;
-      background: #f5e6d3;
-      color: #8b6914;
+      background: rgba(255,255,255,0.25);
+      color: #fff;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.25rem;
-      transition: all 0.2s;
+      transition: transform var(--duration), background var(--duration);
+      backdrop-filter: blur(4px);
     }
-    .bowl-control button:hover {
-      background: #e8d4b8;
-      transform: scale(1.05);
-    }
+    .bowl-btn:hover { background: rgba(255,255,255,0.38); transform: scale(1.08); }
+    .bowl-btn:active { transform: scale(0.92); }
+    .bowl-btn:focus-visible { outline: 3px solid rgba(255,255,255,0.8); outline-offset: 2px; }
     .bowl-display {
-      font-size: 2rem;
-      font-weight: 700;
-      color: #2d1b0e;
-      min-width: 3rem;
+      font-family: 'Varela Round', sans-serif;
+      font-size: 3rem;
+      font-weight: 400;
+      color: #fff;
+      min-width: 3.5rem;
       text-align: center;
+      line-height: 1;
     }
+    .bowl-unit {
+      font-size: 0.85rem;
+      opacity: 0.8;
+      margin-top: 0.2rem;
+    }
+    .bowl-icon-wrap {
+      width: 72px;
+      height: 72px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .bowl-icon-wrap i { font-size: 2.2rem; color: #fff; }
+
+    /* ─── Progress Bar ───────────────────────────────────────────────────── */
+    .progress-row {
+      margin-top: 1rem;
+      position: relative;
+      z-index: 1;
+    }
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      opacity: 0.85;
+      margin-bottom: 0.4rem;
+    }
+    .progress-bar {
+      height: 8px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      width: 33%;
+      transition: width 0.4s ease-out;
+    }
+
+    /* ─── Schedule List ──────────────────────────────────────────────────── */
     .schedule-list {
       list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
     }
-    .schedule-list li {
+    .schedule-item {
       display: flex;
       align-items: center;
       gap: 0.75rem;
-      padding: 0.75rem 0;
-      border-bottom: 1px solid #f5e6d3;
+      padding: 0.8rem 0;
+      border-bottom: 1px solid var(--border);
     }
-    .schedule-list li:last-child { border-bottom: none; }
-    .schedule-list i { font-size: 1.25rem; color: #8b6914; flex-shrink: 0; }
-    .schedule-list span { flex: 1; color: #2d1b0e; }
-    .schedule-list .badge {
-      background: #e8f5e9;
-      color: #2e7d32;
-      padding: 0.25rem 0.5rem;
-      border-radius: 0.5rem;
-      font-size: 0.75rem;
+    .schedule-item:last-child { border-bottom: none; }
+    .schedule-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.1rem;
     }
-    .icon-test {
-      margin-top: 1.5rem;
-      padding-top: 1rem;
-      border-top: 1px dashed #e8d4b8;
+    .schedule-icon.done { background: var(--success-bg); color: var(--success); }
+    .schedule-icon.pending { background: var(--muted); color: var(--muted-fg); }
+    .schedule-item span { flex: 1; font-size: 0.95rem; color: var(--fg-strong); font-weight: 500; }
+    .schedule-item time { font-size: 0.8rem; color: var(--muted-fg); }
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-pill);
+      line-height: 1.4;
     }
-    .icon-test h3 { font-size: 0.8rem; color: #8b6914; margin-bottom: 0.75rem; }
-    .icon-grid {
+    .badge-done { background: var(--success-bg); color: var(--success); }
+    .badge-pending { background: var(--muted); color: var(--muted-fg); }
+
+    /* ─── Quick Action Buttons ───────────────────────────────────────────── */
+    .quick-actions {
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 0.5rem;
-      font-size: 1.5rem;
-      color: #2d1b0e;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
     }
-    .icon-grid i { text-align: center; }
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 1rem 0.5rem;
+      border-radius: 18px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: transform var(--duration), box-shadow var(--duration), background var(--duration);
+      box-shadow: var(--shadow-sm);
+      color: var(--fg);
+    }
+    .quick-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      background: var(--bg);
+      border-color: var(--secondary);
+    }
+    .quick-btn:active { transform: scale(0.95); }
+    .quick-btn:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+    .quick-btn i { font-size: 1.4rem; color: var(--primary); }
+    .quick-btn-label { font-size: 0.75rem; font-weight: 600; color: var(--fg); }
+
+    /* ─── Bottom Navigation ──────────────────────────────────────────────── */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: stretch;
+      box-shadow: 0 -4px 24px rgba(249,115,22,.08);
+    }
+    .nav-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      padding: 0.4rem 0;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: background var(--duration);
+      text-decoration: none;
+      color: var(--muted-fg);
+    }
+    .nav-item:hover { background: var(--muted); }
+    .nav-item:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+    .nav-item i { font-size: 1.3rem; transition: color var(--duration); }
+    .nav-item span { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.02em; }
+    .nav-item.active { color: var(--primary); }
+    .nav-item.active i { color: var(--primary); }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <span class="logo">🐱 小猫喂养</span>
-      <div class="nav-icons">
-        <!-- icons.csv: List, House, Bell, User, Gear -->
-        <i class="ph ph-list" title="菜单"></i>
-        <i class="ph ph-house" title="首页"></i>
-        <i class="ph ph-bell" title="提醒"></i>
-        <i class="ph ph-user" title="我的"></i>
-        <i class="ph ph-gear" title="设置"></i>
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon" aria-hidden="true">
+          <i class="ph ph-paw-print"></i>
+        </div>
+        oone
       </div>
+      <button class="header-action" aria-label="通知">
+        <i class="ph ph-bell"></i>
+      </button>
     </header>
 
-    <div class="card">
-      <h2><i class="ph ph-cat"></i> 今日喂食</h2>
-      <div class="cat-bowl">
-        <div class="bowl-control">
-          <button><i class="ph ph-minus"></i></button>
-          <span class="bowl-display" id="portion">2</span>
-          <button><i class="ph ph-plus"></i></button>
+    <!-- Main -->
+    <main class="main">
+
+      <!-- Today's Feeding — Hero Card -->
+      <div class="feeding-hero" role="region" aria-label="今日喂食">
+        <p class="feeding-hero-label">
+          <i class="ph ph-sun" aria-hidden="true"></i>
+          今日喂食
+        </p>
+        <div class="bowl-row">
+          <div class="bowl-control">
+            <button class="bowl-btn" id="minusBtn" aria-label="减少份量">
+              <i class="ph ph-minus" aria-hidden="true"></i>
+            </button>
+            <div class="bowl-display" id="portion" aria-live="polite" aria-label="当前份量">2</div>
+            <div class="bowl-unit">份</div>
+            <button class="bowl-btn" id="plusBtn" aria-label="增加份量">
+              <i class="ph ph-plus" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <div class="bowl-icon-wrap" aria-hidden="true">
+            <i class="ph ph-bowl-food"></i>
+          </div>
         </div>
-        <span style="font-size: 2rem">🍽️</span>
-        <div class="bowl-control">
-          <button><i class="ph ph-trash" title="清空"></i></button>
+
+        <div class="progress-row" role="progressbar" aria-valuenow="1" aria-valuemin="0" aria-valuemax="3" aria-label="今日完成进度">
+          <div class="progress-label">
+            <span>完成进度</span>
+            <span>1 / 3 次</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill" style="width: 33%"></div>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="card">
-      <h2><i class="ph ph-clock"></i> 喂食计划</h2>
-      <ul class="schedule-list">
-        <li>
-          <i class="ph ph-check-circle"></i>
-          <span>早餐 08:00</span>
-          <span class="badge">已完成</span>
-        </li>
-        <li>
-          <i class="ph ph-clock"></i>
-          <span>午餐 12:00</span>
-        </li>
-        <li>
-          <i class="ph ph-clock"></i>
-          <span>晚餐 18:00</span>
-        </li>
-      </ul>
-    </div>
+      <!-- Feeding Schedule -->
+      <section aria-label="喂食计划">
+        <p class="section-label">喂食计划</p>
+        <div class="card">
+          <h2 class="card-title">
+            <i class="ph ph-clock" aria-hidden="true"></i>
+            今日安排
+          </h2>
+          <ul class="schedule-list">
+            <li class="schedule-item">
+              <div class="schedule-icon done" aria-hidden="true">
+                <i class="ph-fill ph-check-circle"></i>
+              </div>
+              <span>早餐</span>
+              <time datetime="08:00">08:00</time>
+              <span class="badge badge-done">已完成</span>
+            </li>
+            <li class="schedule-item">
+              <div class="schedule-icon pending" aria-hidden="true">
+                <i class="ph ph-clock"></i>
+              </div>
+              <span>午餐</span>
+              <time datetime="12:00">12:00</time>
+              <span class="badge badge-pending">待喂食</span>
+            </li>
+            <li class="schedule-item">
+              <div class="schedule-icon pending" aria-hidden="true">
+                <i class="ph ph-clock"></i>
+              </div>
+              <span>晚餐</span>
+              <time datetime="18:00">18:00</time>
+              <span class="badge badge-pending">待喂食</span>
+            </li>
+          </ul>
+        </div>
+      </section>
 
-    <div class="card">
-      <h2><i class="ph ph-gift"></i> 零食与用品</h2>
-      <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <button style="padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #e8d4b8; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
-          <i class="ph ph-shopping-cart"></i> 猫粮
-        </button>
-        <button style="padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #e8d4b8; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
-          <i class="ph ph-heart"></i> 零食
-        </button>
-        <button style="padding: 0.5rem 1rem; border-radius: 0.5rem; border: 1px solid #e8d4b8; background: #fff; cursor: pointer; display: flex; align-items: center; gap: 0.5rem;">
-          <i class="ph ph-camera"></i> 记录
-        </button>
-      </div>
-    </div>
+      <!-- Quick Actions -->
+      <section aria-label="快速操作">
+        <p class="section-label">快捷功能</p>
+        <div class="quick-actions">
+          <button class="quick-btn">
+            <i class="ph ph-shopping-cart-simple" aria-hidden="true"></i>
+            <span class="quick-btn-label">购买猫粮</span>
+          </button>
+          <button class="quick-btn">
+            <i class="ph ph-heart" aria-hidden="true"></i>
+            <span class="quick-btn-label">添加零食</span>
+          </button>
+          <button class="quick-btn">
+            <i class="ph ph-camera" aria-hidden="true"></i>
+            <span class="quick-btn-label">拍照记录</span>
+          </button>
+        </div>
+      </section>
 
-    <!-- 图标调用验证区 - 对应 icons.csv 中的 Phosphor 图标 -->
-    <div class="card icon-test">
-      <h3>📋 图标调用验证 (icons.csv Phosphor)</h3>
-      <div class="icon-grid">
-        <i class="ph ph-list" title="List"></i>
-        <i class="ph ph-arrow-left" title="ArrowLeft"></i>
-        <i class="ph ph-caret-down" title="CaretDown"></i>
-        <i class="ph ph-house" title="House"></i>
-        <i class="ph ph-x" title="X"></i>
-        <i class="ph ph-arrow-square-out" title="ArrowSquareOut"></i>
-        <i class="ph ph-plus" title="Plus"></i>
-        <i class="ph ph-minus" title="Minus"></i>
-        <i class="ph ph-trash" title="Trash"></i>
-        <i class="ph ph-pencil-simple" title="PencilSimple"></i>
-        <i class="ph ph-floppy-disk" title="FloppyDisk"></i>
-        <i class="ph ph-magnifying-glass" title="MagnifyingGlass"></i>
-        <i class="ph ph-gear" title="Gear"></i>
-        <i class="ph ph-check" title="Check"></i>
-        <i class="ph ph-check-circle" title="CheckCircle"></i>
-        <i class="ph ph-warning" title="Warning"></i>
-        <i class="ph ph-circle-notch" title="CircleNotch"></i>
-        <i class="ph ph-envelope" title="Envelope"></i>
-        <i class="ph ph-chat-circle" title="ChatCircle"></i>
-        <i class="ph ph-paper-plane-tilt" title="PaperPlaneTilt"></i>
-        <i class="ph ph-bell" title="Bell"></i>
-        <i class="ph ph-user" title="User"></i>
-        <i class="ph ph-shopping-cart" title="ShoppingCart"></i>
-        <i class="ph ph-currency-dollar" title="CurrencyDollar"></i>
-        <i class="ph ph-heart" title="Heart"></i>
-        <i class="ph ph-star" title="Star"></i>
-        <i class="ph ph-clock" title="Clock"></i>
-      </div>
-    </div>
+    </main>
+
+    <!-- Bottom Navigation (max 4 items + labels) -->
+    <nav class="bottom-nav" aria-label="主导航">
+      <button class="nav-item active" aria-label="首页" aria-current="page">
+        <i class="ph-fill ph-house" aria-hidden="true"></i>
+        <span>首页</span>
+      </button>
+      <button class="nav-item" aria-label="喂食计划">
+        <i class="ph ph-calendar-blank" aria-hidden="true"></i>
+        <span>计划</span>
+      </button>
+      <button class="nav-item" aria-label="喂食记录">
+        <i class="ph ph-chart-line" aria-hidden="true"></i>
+        <span>记录</span>
+      </button>
+      <button class="nav-item" aria-label="我的">
+        <i class="ph ph-user" aria-hidden="true"></i>
+        <span>我的</span>
+      </button>
+    </nav>
+
   </div>
 
   <script>
-    // 喂食份量控制
+    // Portion control
     const portionEl = document.getElementById('portion');
-    const [minusBtn, plusBtn] = document.querySelectorAll('.bowl-control button');
+    const minusBtn  = document.getElementById('minusBtn');
+    const plusBtn   = document.getElementById('plusBtn');
     let portion = 2;
-    minusBtn.onclick = () => { if (portion > 1) { portion--; portionEl.textContent = portion; } };
-    plusBtn.onclick = () => { if (portion < 5) { portion++; portionEl.textContent = portion; } };
+
+    function updatePortion() {
+      portionEl.textContent = portion;
+      portionEl.setAttribute('aria-label', `当前份量 ${portion} 份`);
+      minusBtn.disabled = portion <= 1;
+      plusBtn.disabled  = portion >= 5;
+    }
+
+    minusBtn.addEventListener('click', () => { if (portion > 1) { portion--; updatePortion(); } });
+    plusBtn.addEventListener('click',  () => { if (portion < 5) { portion++; updatePortion(); } });
+    updatePortion();
+
+    // Bottom nav active state
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.nav-item').forEach(b => {
+          b.classList.remove('active');
+          b.removeAttribute('aria-current');
+        });
+        this.classList.add('active');
+        this.setAttribute('aria-current', 'page');
+      });
+    });
   </script>
 </body>
 </html>
